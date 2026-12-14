@@ -18,10 +18,11 @@ import time
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 LOCK_RE = re.compile(r".*/presence/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.lock$", re.I)
 CTRL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+AGY_NAMES = frozenset({"agy", "antigravity"})
 
 
-def find_agy_pid() -> int | None:
-    """Walk parent PIDs to locate the owning agy process (Linux /proc, macOS ps)."""
+def find_agy_process() -> tuple[int, str] | None:
+    """Walk parent PIDs to locate the owning agy process and its executable (Linux /proc, macOS ps)."""
     pid = os.getppid()
     has_proc = os.path.isdir("/proc")
     for _ in range(16):
@@ -35,23 +36,32 @@ def find_agy_pid() -> int | None:
             except (OSError, ValueError, IndexError):
                 break
             try:
-                exe = os.path.basename(os.readlink(f"/proc/{pid}/exe"))
+                exe_path = os.readlink(f"/proc/{pid}/exe")
+                if exe_path.endswith(" (deleted)"):
+                    exe_path = exe_path[:-10]
             except OSError:
-                exe = ""
-            if exe == "agy" or comm == "agy":
-                return pid
+                exe_path = ""
+            exe = os.path.basename(exe_path)
+            if exe in AGY_NAMES or comm in AGY_NAMES:
+                if exe == "agy" or (not exe and comm == "agy"):
+                    prog = "agy"
+                else:
+                    prog = exe_path if os.path.isabs(exe_path) else (exe or comm)
+                return pid, prog
             pid = ppid
         else:
             try:
-                out = subprocess.check_output(["ps", "-o", "ppid=,comm=", "-p", str(pid)], text=True).strip()
+                out = subprocess.check_output(["ps", "-ww", "-o", "ppid=,comm=", "-p", str(pid)], text=True).strip()
                 parts = out.split(None, 1)
                 if len(parts) < 2:
                     break
-                ppid, comm = int(parts[0]), os.path.basename(parts[1].strip())
+                raw_comm = parts[1].strip()
+                ppid, comm = int(parts[0]), os.path.basename(raw_comm)
             except (OSError, ValueError, subprocess.SubprocessError):
                 break
-            if comm == "agy":
-                return pid
+            if comm in AGY_NAMES:
+                prog = "agy" if comm == "agy" else (raw_comm if os.path.isabs(raw_comm) else comm)
+                return pid, prog
             pid = ppid
     return None
 
@@ -151,8 +161,11 @@ def emit_osc7577(payload: dict) -> None:
     conv_id = str(payload.get("conversationId", "")).lower()
     if not UUID_RE.match(conv_id):
         return
-    agy_pid = find_agy_pid()
-    if agy_pid is None:
+    found = find_agy_process()
+    if found is None:
+        return
+    agy_pid, agy_prog = found
+    if not agy_prog or CTRL_RE.search(agy_prog):
         return
     token = read_token(agy_pid)
     if not token or is_subagent(agy_pid, conv_id, payload):
@@ -162,7 +175,7 @@ def emit_osc7577(payload: dict) -> None:
         return
 
     b64 = lambda s: base64.b64encode(s.encode("utf-8")).decode("ascii")
-    argv_b64 = ",".join(b64(a) for a in ("agy", "--resume", conv_id))
+    argv_b64 = ",".join(b64(a) for a in (agy_prog, "--resume", conv_id))
     parts = [f"pid={agy_pid}", f"time={int(time.time())}", f"argv={argv_b64}"]
     cwd = resolve_cwd(agy_pid, payload.get("cwd"))
     if cwd:
