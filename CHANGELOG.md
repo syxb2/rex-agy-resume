@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial release of the `agy-rex-resume` plugin (`plugin.json`, `hooks.json`, `rex-resume.py`, `rex/init.lua`).
+- Initial release of the `rex-agy-resume` plugin (`plugin.json`, `hooks.json`, `rex-resume.py`, `rex/init.lua`).
 - Stateless `OSC 7577` Program Resume reporting on `SessionStart` and turn-0 `PreInvocation` with subagent guard (`presence/<uuid>.lock` and `conversation_summaries.db`).
 - Rex resume trust and process detection rules (`resume.trust.agy` and `resume.trust.agy_new`).
 - Project documentation (`README.md`) with logo and hero assets.

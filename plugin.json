@@ -1,15 +1,14 @@
 {
-  "name": "rex-resume",
+  "name": "rex-agy-resume",
   "displayName": "Rex Program Resume",
   "version": "1.0.0",
   "description": "Zero-daemon OSC 7577 Program Resume plugin for Antigravity CLI (agy) in Rex.",
-  "logo": "assets/logo.svg",
   "author": {
-    "name": "night-snack",
-    "url": "https://github.com/night-snack"
+    "name": "syxb2",
+    "url": "https://github.com/syxb2"
   },
-  "homepage": "https://github.com/night-snack/agy-rex-resume",
-  "repository": "https://github.com/night-snack/agy-rex-resume",
+  "homepage": "https://github.com/syxb2/rex-agy-resume",
+  "repository": "https://github.com/syxb2/rex-agy-resume",
   "license": "MIT",
   "keywords": ["rex", "osc-7577", "program-resume", "antigravity", "agy", "terminal"]
 }

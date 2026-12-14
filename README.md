@@ -1,4 +1,4 @@
-# agy-rex-resume
+# rex-agy-resume
 
 Zero-daemon [Program Resume Protocol (OSC 7577)](https://www.superlogical.com/rex/docs/build/program-resume) plugin for **Google Antigravity CLI (`agy`)** in [**Rex**](https://www.superlogical.com/rex/docs/what-is-rex) — giving `agy` the same automatic server-restart recovery that `pi` and Claude Code have out of the box.
 
@@ -10,7 +10,7 @@ When a Rex server restarts (`systemctl --user restart rex` or machine reboot):
 - `pi` natively emits signed `OSC 7577` reports (`pi --session <uuid>`) and matches Rex's built-in `pi` trust rule.
 - `agy` does not emit `OSC 7577` natively and has no built-in Rex trust rule, so `agy` panes fall back to an empty shell.
 
-`agy-rex-resume` bridges both sides without background daemons, state files, or patching `agy`.
+`rex-agy-resume` bridges both sides without background daemons, state files, or patching `agy`.
 
 ## Architecture
 
@@ -28,13 +28,13 @@ When a Rex server restarts (`systemctl --user restart rex` or machine reboot):
 ### 1. Install the `agy` plugin
 
 ```bash
-agy plugin install https://github.com/syxb2/agy-rex-resume
+agy plugin install https://github.com/syxb2/rex-agy-resume
 ```
 
 Or from a local clone:
 
 ```bash
-agy plugin install /path/to/agy-rex-resume
+agy plugin install /path/to/rex-agy-resume
 ```
 
 Verify with:
@@ -77,7 +77,7 @@ Once a conversation has started (`SessionStart` / `PreInvocation`), `chosen: tru
 ## Rollback
 
 ```bash
-agy plugin uninstall rex-resume
+agy plugin uninstall rex-agy-resume
 rm -f ~/.config/rex/init.lua
 rex config reload
 ```
