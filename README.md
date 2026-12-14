@@ -1,5 +1,7 @@
 # rex-agy-resume
 
+> forked from night-snack/agy-rex-resume
+
 Zero-daemon [Program Resume Protocol (OSC 7577)](https://www.superlogical.com/rex/docs/build/program-resume) plugin for **Google Antigravity CLI (`agy`)** in [**Rex**](https://www.superlogical.com/rex/docs/what-is-rex) — giving `agy` the same automatic server-restart recovery that `pi` and Claude Code have out of the box.
 
 > Forked from [night-snack/agy-rex-resume](https://github.com/night-snack/agy-rex-resume) with full support for macOS Homebrew Cask (`antigravity-cli`) wrapper installs. See [CHANGELOG.md](CHANGELOG.md) for details.
